@@ -7,7 +7,7 @@ HERE = Path(__file__).resolve().parent
 SITE = 'https://academic-research-app.github.io/'
 REPO = 'https://github.com/academic-research-app/academic-research'
 RELEASES = REPO+'/releases/latest'
-VERSION = '1.2.1'
+VERSION = '1.3.0'
 CSS = (HERE/'style.css').read_text(encoding='utf-8')
 CMD_DEB = 'sudo apt install ./academic-research_*_all.deb'
 CMD_PIPX = ('pipx install git+'+REPO, 'academic-research --install-launcher')
@@ -26,8 +26,11 @@ EN = dict(
     works='Fits the tools you already write with.',
     f_h='From the PDF to your bibliography', f_p='Find the passage, quote it, check it. Your reading and your writing stay in the same place.',
     copy_h='Copy a quotation that is ready to paste', copy_p='Select the sentence and press Ctrl+Shift+C. Broken lines and hyphens are joined, and LaTeX symbols are escaped.',
-    alt_selection='A sentence selected in the PDF, with buttons to copy the quotation, copy the text or keep it in the basket',
+    alt_selection='A sentence selected in the PDF, with eight highlight colors and buttons to copy the quotation, copy the text or keep it in the basket',
     tex_h='Your citation command, with the key', tex_p='Choose \\autocite, \\footcite, \\citep or write your own. The key comes from your .bib file.',
+    hl_h='Highlight as you read', hl_p='Eight colors, with your notes, all in one list you can search. The highlights from Zotero are there too, and the PDF is not changed.',
+    alt_hl='List of highlights in three colors, from two articles',
+    para_h='Paraphrases beside the page', para_p='You see your sentence, the cited page and the words in common. The decision is yours.', para_a='In your text', para_b='On page 2',
     page_file='Page of the file', page_print='Printed page',
     diff_h='Differences, word by word', diff_p='When a quotation does not match, you see exactly what changed.',
     diff_a='In your text', diff_b='In the PDF',
@@ -49,7 +52,8 @@ EN = dict(
        ('Is a quotation that is not found wrong?', 'Not necessarily. It may come from another edition, another translation or a PDF with bad text. The application shows what it found, and you decide.'),
        ('Is there a version for Windows or macOS?', 'No, only for Linux.')],
     n_h='What’s new', n_p='Every change is in the <a href="{c}">full changelog</a>.',
-    versions=[('1.2.1', 'December 23, 2026', ['New icon: a quotation mark that becomes the highlighted passage.', 'New address for the project. The old links still work.']),
+    versions=[('1.3.0', 'December 24, 2026', ['Highlight passages in eight colors, with notes, and find them later by word, color or work.', 'The highlights you made in Zotero appear in the same list.', 'See each paraphrase of your manuscript beside the cited page.', 'Printed page numbers are worked out from the table of contents, or from the number of a single page.']),
+              ('1.2.1', 'December 23, 2026', ['New icon: a quotation mark that becomes the highlighted passage.', 'New address for the project. The old links still work.']),
               ('1.2.0', 'December 23, 2026', ['Choose folders with PDFs, subfolders included, or add single files.', 'Title, authors, year and DOI are read from the PDF itself.', 'Complete a reference in a form, with the PDF beside it and the page each value came from.', 'What you complete by hand is kept when a PDF is moved or renamed.']),
               ('1.1.1', 'December 23, 2026', ['Check the whole manuscript, one chapter or one cited work, and stop at any time.', 'Look for a single quotation in the whole library or in the works you choose.', 'Switch between manuscripts, also with several .bib files.', 'Large .bib files open much faster.']),
               ('1.0.0', 'December 23, 2026', ['First public version: search, reader, quotations for LaTeX and check of the manuscript.'])],
@@ -71,8 +75,11 @@ PT = dict(
     works='Combina com as ferramentas que você já usa.',
     f_h='Do PDF à sua bibliografia', f_p='Encontre a passagem, cite e confira. A leitura e a escrita ficam no mesmo lugar.',
     copy_h='Copie a citação pronta para colar', copy_p='Selecione a frase e tecle Ctrl+Shift+C. As linhas e os hífens partidos são juntados, e os símbolos do LaTeX são protegidos.',
-    alt_selection='Uma frase selecionada no PDF, com botões para copiar a citação, copiar o texto ou guardar na cesta',
+    alt_selection='Uma frase selecionada no PDF, com oito cores de grifo e botões para copiar a citação, copiar o texto ou guardar na cesta',
     tex_h='O seu comando de citação, com a chave', tex_p='Escolha \\autocite, \\footcite, \\citep ou escreva o seu. A chave vem do seu arquivo .bib.',
+    hl_h='Grife enquanto lê', hl_p='Oito cores, com as suas anotações, numa lista só, fácil de pesquisar. Os grifos do Zotero também estão lá, e o PDF não é alterado.',
+    alt_hl='Lista de grifos em três cores, de dois artigos',
+    para_h='Paráfrases ao lado da página', para_p='Você vê a sua frase, a página citada e as palavras em comum. A decisão é sua.', para_a='No seu texto', para_b='Na página 2',
     page_file='Página do arquivo', page_print='Página impressa',
     diff_h='Diferenças, palavra por palavra', diff_p='Quando uma citação não confere, você vê exatamente o que mudou.',
     diff_a='No seu texto', diff_b='No PDF',
@@ -94,7 +101,8 @@ PT = dict(
        ('Uma citação não encontrada está errada?', 'Não necessariamente. Pode ser de outra edição, de outra tradução ou de um PDF com texto ruim. O aplicativo mostra o que encontrou, e você decide.'),
        ('Há versão para Windows ou macOS?', 'Não, só para Linux.')],
     n_h='Novidades', n_p='Todas as mudanças estão no <a href="{c}">histórico completo</a>, em inglês.',
-    versions=[('1.2.1', '23 de dezembro de 2026', ['Ícone novo: uma aspa que vira a passagem grifada.', 'Endereço novo do projeto. Os links antigos continuam funcionando.']),
+    versions=[('1.3.0', '24 de dezembro de 2026', ['Grife trechos em oito cores, com anotações, e ache depois por palavra, cor ou obra.', 'Os grifos que você fez no Zotero aparecem na mesma lista.', 'Veja cada paráfrase do seu manuscrito ao lado da página citada.', 'O número impresso das páginas é calculado pelo sumário ou a partir do número de uma única página.']),
+              ('1.2.1', '23 de dezembro de 2026', ['Ícone novo: uma aspa que vira a passagem grifada.', 'Endereço novo do projeto. Os links antigos continuam funcionando.']),
               ('1.2.0', '23 de dezembro de 2026', ['Escolha pastas com PDFs, com as subpastas, ou adicione arquivos avulsos.', 'Título, autores, ano e DOI são lidos do próprio PDF.', 'Complete uma referência numa ficha, com o PDF ao lado e a página de onde veio cada dado.', 'O que você completa à mão é mantido quando um PDF muda de pasta ou de nome.']),
               ('1.1.1', '23 de dezembro de 2026', ['Confira o manuscrito inteiro, um capítulo ou uma obra citada, e pare quando quiser.', 'Procure uma única citação no acervo inteiro ou nas obras que você escolher.', 'Alterne entre manuscritos, também com vários arquivos .bib.', 'Arquivos .bib grandes abrem muito mais rápido.']),
               ('1.0.0', '23 de dezembro de 2026', ['Primeira versão pública: busca, leitor, citações para o LaTeX e conferência do manuscrito.'])],
@@ -107,7 +115,7 @@ ARTICLES = [('Chen et al., <cite>Frontiers in Psychiatry</cite>, 2022', '10.3389
             ('Guseva Canu et al., <cite>Scandinavian Journal of Work, Environment &amp; Health</cite>, 2021', '10.5271/sjweh.3935')]
 # name of the picture: (screenshot, part of it, widths)
 PICTURES = {'search': ('search', None, (1035, 2070)), 'search-narrow': ('search', (0, 65, 772, 905), (772,)),
-            'selection': ('selection', (870, 280, 1610, 660), (740,)), 'check': ('check', (19, 383, 755, 621), (736,)),
+            'selection': ('selection', (870, 280, 1610, 660), (740,)), 'check': ('check', (19, 436, 755, 674), (736,)), 'highlights': ('highlights', (14, 240, 754, 690), (740,)),
             'reference': ('bibliography', (0, 145, 1650, 1080), (825, 1650)), 'reference-narrow': ('bibliography', (0, 145, 950, 1080), (950,))}
 ICONS = {'below': '<path d="M12 5v14m0 0 6-6m-6 6-6-6"/>', 'down': '<path d="M12 4v11m0 0 5-5m-5 5-5-5M5 20h14"/>', 'code': '<path d="m8 7-5 5 5 5m8-10 5 5-5 5"/>',
          'folder': '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
@@ -164,10 +172,13 @@ def page(t):
            '<b>\\autocite[2]{chen2022relationships}</b></code></pre>')
     diff = (f'<dl class="diff" lang="en"><dt lang="{t["lang"]}">{t["diff_a"]}</dt><dd>the sample is <del>large enough</del> to perform planned analyses</dd>'
             f'<dt lang="{t["lang"]}">{t["diff_b"]}</dt><dd>The sample <ins>(N = 340)</ins> is <ins>sufficient</ins> to perform planned analyses</dd></dl>')
+    para = (f'<dl class="diff" lang="en"><dt lang="{t["lang"]}">{t["para_a"]}</dt><dd>In the <mark>United Kingdom</mark>, <mark>healthcare personnel</mark> had <mark>burnout rates</mark> of 79%</dd>'
+            f'<dt lang="{t["lang"]}">{t["para_b"]}</dt><dd>A large study in the <mark>United Kingdom</mark> found a significant increase in the prevalence of <mark>burnout</mark> among <mark>healthcare personnel</mark></dd></dl>')
     places = '<ul class="places">'+''.join(f'<li>{icon(i)}<span>{a}</span><small>{b}</small></li>' for i, a, b in zip(('library', 'folder', 'folder', 'file'), t['src'], t['src_kind']))+'</ul>'
     cells = (cell('wide', t['copy_h'], t['copy_p'], picture(t, 'selection', t['alt_selection'])) + cell('', t['tex_h'], t['tex_p'], tex)
              + cell('', t['diff_h'], t['diff_p'], diff) + cell('wide', t['check_h'], t['check_p'], picture(t, 'check', t['alt_check']))
-             + cell('wide', t['ref_h'], t['ref_p'], picture(t, 'reference', t['alt_ref'], '(min-width: 64rem) 48rem, 92vw')) + cell('', t['src_h'], t['src_p'], places))
+             + cell('wide', t['hl_h'], t['hl_p'], picture(t, 'highlights', t['alt_hl'])) + cell('', t['para_h'], t['para_p'], para)
+             + cell('', t['src_h'], t['src_p'], places) + cell('wide', t['ref_h'], t['ref_p'], picture(t, 'reference', t['alt_ref'], '(min-width: 64rem) 48rem, 92vw')))
     return f'''<!DOCTYPE html>
 <html lang="{t['lang']}">
 <head>

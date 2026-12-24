@@ -5,12 +5,12 @@
   color-scheme: light dark;
   --ground: #f6f7f9; --card: #fff; --ink: #0f1a24; --soft: #57646f; --line: #cfd6dd; --hatch: #dfe4e9;
   --button: #174a6d; --on-button: #fff; --link: #1f5f8b; --marker: #ffe16b; --deep: #11303d;
-  --bad: #ffd9d3; --good: #cdeed8;
+  --bad: #ffd9d3; --good: #cdeed8; --mark: #ffe37a;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --ground: #0c1116; --card: #131a21; --ink: #eef2f5; --soft: #9caab5; --line: #2b3640; --hatch: #1b232b;
-    --button: #dcebf6; --on-button: #0f2433; --link: #90c5ea; --deep: #0a1e27; --bad: #5c2a25; --good: #1d4a30;
+    --button: #dcebf6; --on-button: #0f2433; --link: #90c5ea; --deep: #0a1e27; --bad: #5c2a25; --good: #1d4a30; --mark: #5e4c0c;
   }
 }
 * { box-sizing: border-box; margin: 0; }
@@ -95,6 +95,7 @@ header nav a:hover, .end > a:first-child:hover { color: var(--ink); }
 del, ins { text-decoration: none; padding: .1em .25em; border-radius: 3px; }
 del { background: var(--bad); }
 ins { background: var(--good); }
+mark { background: var(--mark); color: inherit; padding: .1em .2em; border-radius: 3px; }
 .places li { display: flex; align-items: center; gap: .7rem; padding: .8rem 1.1rem; }
 .places li + li { border-top: 1px solid var(--line); }
 .places svg { color: var(--link); }
