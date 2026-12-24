@@ -7,7 +7,7 @@ HERE = Path(__file__).resolve().parent
 SITE = 'https://academic-research-app.github.io/'
 REPO = 'https://github.com/academic-research-app/academic-research'
 RELEASES = REPO+'/releases/latest'
-VERSION = '1.3.0'
+VERSION = '1.4.0'
 CSS = (HERE/'style.css').read_text(encoding='utf-8')
 CMD_DEB = 'sudo apt install ./academic-research_*_all.deb'
 CMD_PIPX = ('pipx install git+'+REPO, 'academic-research --install-launcher')
@@ -47,12 +47,13 @@ EN = dict(
     copy='Copy', copied='Copied',
     q_h='Questions', q_p='More details in the <a href="{g}">guide</a>.',
     q=[('Do I need Zotero?', 'No. You can choose one or more folders, add single PDFs, or use Zotero and folders together. The same PDF does not come in twice.'),
-       ('Does it work with scanned PDFs?', 'They open in the reader, but text that is only an image cannot be searched. Run OCR on them first, for example with <a href="https://github.com/ocrmypdf/OCRmyPDF">OCRmyPDF</a>.'),
+       ('Does it work with scanned PDFs?', 'Yes. The application reads the images with <a href="https://github.com/tesseract-ocr/tesseract">Tesseract</a>, on your computer, and then you can search, highlight and quote them. The PDF is not changed. Recognition makes mistakes, so check each quotation against the page.'),
        ('Which languages does the search cover?', 'Inflections work in English, Portuguese, Spanish, French, German and Italian, even in a mixed library. The interface is in English and Portuguese.'),
        ('Is a quotation that is not found wrong?', 'Not necessarily. It may come from another edition, another translation or a PDF with bad text. The application shows what it found, and you decide.'),
        ('Is there a version for Windows or macOS?', 'No, only for Linux.')],
     n_h='What’s new', n_p='Every change is in the <a href="{c}">full changelog</a>.',
-    versions=[('1.3.0', 'December 24, 2026', ['Highlight passages in eight colors, with notes, and find them later by word, color or work.', 'The highlights you made in Zotero appear in the same list.', 'See each paraphrase of your manuscript beside the cited page.', 'Printed page numbers are worked out from the table of contents, or from the number of a single page.']),
+    versions=[('1.4.0', 'December 24, 2026', ['Highlights, notes and basket are copied by themselves, and come back if the library file is damaged.', 'Read scanned PDFs with Tesseract, on your computer, to search and quote them.', 'Open the manuscript in your editor, at the line of the citation.', 'Save a report with what to correct and which cited works are missing.']),
+              ('1.3.0', 'December 24, 2026', ['Highlight passages in eight colors, with notes, and find them later by word, color or work.', 'The highlights you made in Zotero appear in the same list.', 'See each paraphrase of your manuscript beside the cited page.', 'Printed page numbers are worked out from the table of contents, or from the number of a single page.']),
               ('1.2.1', 'December 23, 2026', ['New icon: a quotation mark that becomes the highlighted passage.', 'New address for the project. The old links still work.']),
               ('1.2.0', 'December 23, 2026', ['Choose folders with PDFs, subfolders included, or add single files.', 'Title, authors, year and DOI are read from the PDF itself.', 'Complete a reference in a form, with the PDF beside it and the page each value came from.', 'What you complete by hand is kept when a PDF is moved or renamed.']),
               ('1.1.1', 'December 23, 2026', ['Check the whole manuscript, one chapter or one cited work, and stop at any time.', 'Look for a single quotation in the whole library or in the works you choose.', 'Switch between manuscripts, also with several .bib files.', 'Large .bib files open much faster.']),
@@ -96,12 +97,13 @@ PT = dict(
     copy='Copiar', copied='Copiado',
     q_h='Perguntas', q_p='Mais detalhes no <a href="{g}">guia</a>.',
     q=[('Preciso do Zotero?', 'Não. Você pode escolher uma ou mais pastas, adicionar PDFs avulsos ou usar o Zotero e as pastas juntos. O mesmo PDF não entra duas vezes.'),
-       ('Funciona com PDFs digitalizados?', 'Eles abrem no leitor, mas não dá para pesquisar um texto que é só imagem. Passe um OCR antes, por exemplo com o <a href="https://github.com/ocrmypdf/OCRmyPDF">OCRmyPDF</a>.'),
+       ('Funciona com PDFs digitalizados?', 'Sim. O aplicativo lê as imagens com o <a href="https://github.com/tesseract-ocr/tesseract">Tesseract</a>, no seu computador, e depois você pode pesquisar, grifar e citar. O PDF não é alterado. O reconhecimento erra às vezes: confira cada citação com a página.'),
        ('Em que idiomas a pesquisa funciona?', 'As flexões funcionam em português, inglês, espanhol, francês, alemão e italiano, mesmo num acervo misturado. A interface está em português e inglês.'),
        ('Uma citação não encontrada está errada?', 'Não necessariamente. Pode ser de outra edição, de outra tradução ou de um PDF com texto ruim. O aplicativo mostra o que encontrou, e você decide.'),
        ('Há versão para Windows ou macOS?', 'Não, só para Linux.')],
     n_h='Novidades', n_p='Todas as mudanças estão no <a href="{c}">histórico completo</a>, em inglês.',
-    versions=[('1.3.0', '24 de dezembro de 2026', ['Grife trechos em oito cores, com anotações, e ache depois por palavra, cor ou obra.', 'Os grifos que você fez no Zotero aparecem na mesma lista.', 'Veja cada paráfrase do seu manuscrito ao lado da página citada.', 'O número impresso das páginas é calculado pelo sumário ou a partir do número de uma única página.']),
+    versions=[('1.4.0', '24 de dezembro de 2026', ['Grifos, anotações e cesta têm cópia automática e voltam se o arquivo do acervo se danificar.', 'Leia PDFs digitalizados com o Tesseract, no seu computador, para pesquisar e citar.', 'Abra o manuscrito no seu editor, na linha da citação.', 'Salve um relatório com o que corrigir e quais obras citadas faltam.']),
+              ('1.3.0', '24 de dezembro de 2026', ['Grife trechos em oito cores, com anotações, e ache depois por palavra, cor ou obra.', 'Os grifos que você fez no Zotero aparecem na mesma lista.', 'Veja cada paráfrase do seu manuscrito ao lado da página citada.', 'O número impresso das páginas é calculado pelo sumário ou a partir do número de uma única página.']),
               ('1.2.1', '23 de dezembro de 2026', ['Ícone novo: uma aspa que vira a passagem grifada.', 'Endereço novo do projeto. Os links antigos continuam funcionando.']),
               ('1.2.0', '23 de dezembro de 2026', ['Escolha pastas com PDFs, com as subpastas, ou adicione arquivos avulsos.', 'Título, autores, ano e DOI são lidos do próprio PDF.', 'Complete uma referência numa ficha, com o PDF ao lado e a página de onde veio cada dado.', 'O que você completa à mão é mantido quando um PDF muda de pasta ou de nome.']),
               ('1.1.1', '23 de dezembro de 2026', ['Confira o manuscrito inteiro, um capítulo ou uma obra citada, e pare quando quiser.', 'Procure uma única citação no acervo inteiro ou nas obras que você escolher.', 'Alterne entre manuscritos, também com vários arquivos .bib.', 'Arquivos .bib grandes abrem muito mais rápido.']),
