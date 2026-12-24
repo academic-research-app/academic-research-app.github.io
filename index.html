@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Academic Research: search your PDFs and cite them in LaTeX</title>
+<meta name="description" content="Free Linux application that searches the full text of your PDFs, copies quotations to LaTeX with the right page, and checks every quotation of your manuscript.">
+<link rel="canonical" href="https://academic-research-app.github.io/">
+<link rel="alternate" hreflang="en" href="https://academic-research-app.github.io/">
+<link rel="alternate" hreflang="pt-BR" href="https://academic-research-app.github.io/pt-BR/">
+<link rel="alternate" hreflang="x-default" href="https://academic-research-app.github.io/">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/geist-sans.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Academic Research">
+<meta property="og:description" content="Free Linux application that searches the full text of your PDFs, copies quotations to LaTeX with the right page, and checks every quotation of your manuscript.">
+<meta property="og:url" content="https://academic-research-app.github.io/">
+<meta property="og:image" content="https://academic-research-app.github.io/img/social-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* Layout based on shadcn-saas-landing (MIT, see THIRD-PARTY.txt), rewritten in plain CSS with the colors of Academic Research. */
+@font-face { font-family: "Geist"; src: url(fonts/geist-sans.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url(fonts/geist-mono.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  color-scheme: light dark;
+  --ground: #f6f7f9; --card: #fff; --ink: #0f1a24; --soft: #57646f; --line: #cfd6dd; --hatch: #dfe4e9;
+  --button: #174a6d; --on-button: #fff; --link: #1f5f8b; --marker: #ffe16b; --deep: #11303d;
+  --bad: #ffd9d3; --good: #cdeed8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0c1116; --card: #131a21; --ink: #eef2f5; --soft: #9caab5; --line: #2b3640; --hatch: #1b232b;
+    --button: #dcebf6; --on-button: #0f2433; --link: #90c5ea; --deep: #0a1e27; --bad: #5c2a25; --good: #1d4a30;
+  }
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+body { background: var(--ground); color: var(--ink); font: 1rem/1.6 "Geist", system-ui, sans-serif; overflow-x: clip; }
+h1, h2 { font-weight: 450; letter-spacing: -.045em; text-wrap: balance; }
+h1 { font-size: clamp(2.6rem, 1.4rem + 5.2vw, 5rem); line-height: 1.02; }
+h2 { font-size: clamp(1.9rem, 1.4rem + 2vw, 3rem); line-height: 1.08; max-width: 18ch; }
+h3 { font-size: 1.2rem; font-weight: 500; letter-spacing: -.02em; line-height: 1.35; text-wrap: balance; }
+p { text-wrap: pretty; }
+a { color: var(--link); text-underline-offset: .2em; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 4px; }
+img { display: block; max-width: 100%; height: auto; }
+svg { width: 1.05em; height: 1.05em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+ul { list-style: none; padding: 0; }
+code, pre { font-family: "Geist Mono", ui-monospace, monospace; }
+.skip { position: absolute; left: -100vw; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--card); padding: .5rem 1rem; z-index: 9; }
+
+/* The dashed frame of the page, with a cross at the corners */
+.bar, .frame { width: min(76rem, 100% - 2rem); margin-inline: auto; }
+.frame { position: relative; border: 1px dashed var(--line); border-top: 0; }
+.frame::before, .frame::after { content: ""; position: absolute; z-index: 1; bottom: -7px; width: 13px; height: 13px; pointer-events: none;
+  background: linear-gradient(var(--soft), var(--soft)) 50% 0/1px 100% no-repeat, linear-gradient(var(--soft), var(--soft)) 0 50%/100% 1px no-repeat, var(--ground); opacity: .75; }
+.hero::before, .hero::after { content: none; }
+.frame::before { left: -7px; }
+.frame::after { right: -7px; }
+.gap { background: repeating-linear-gradient(135deg, var(--hatch) 0 1px, transparent 1px 5px); }
+.gap { height: 2rem; }
+
+header { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--ground) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px dashed var(--line); }
+.bar { display: flex; align-items: center; gap: 2rem; height: 4rem; }
+.brand { display: flex; align-items: center; gap: .6rem; font-weight: 600; letter-spacing: -.02em; color: var(--ink); text-decoration: none; white-space: nowrap; }
+header nav { display: flex; gap: 1.5rem; }
+header nav a, .end > a:first-child { color: var(--soft); text-decoration: none; font-size: .94rem; }
+header nav a:hover, .end > a:first-child:hover { color: var(--ink); }
+.end { margin-left: auto; display: flex; align-items: center; gap: 1.2rem; }
+
+.button { display: inline-flex; align-items: center; gap: .7rem; background: var(--button); color: var(--on-button); text-decoration: none; font-weight: 500; padding: .72rem 1.25rem; border-radius: 8px; border: 1px solid transparent; transition: transform .15s, background-color .15s; white-space: nowrap; }
+.button:hover { background: color-mix(in srgb, var(--button) 88%, var(--ink)); }
+.button:active { transform: translateY(1px); }
+.button.light { background: var(--card); color: var(--ink); border-color: var(--line); }
+.button.light:hover { background: var(--ground); }
+.button.small { padding: .42rem .85rem; font-size: .9rem; border-radius: 7px; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+
+.hero { overflow: hidden; padding: clamp(3.5rem, 8vw, 6.5rem) clamp(1rem, 4vw, 4rem) 0; isolation: isolate; }
+.hero > .intro { display: grid; justify-items: center; text-align: center; }
+.badge { display: inline-flex; align-items: center; gap: .6rem; font-size: .88rem; font-weight: 500; color: var(--ink); text-decoration: none; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .35rem .8rem; }
+.badge svg { transition: transform .15s; }
+.badge:hover svg { transform: translateY(2px); }
+.hero h1 { margin-top: 1.8rem; }
+.lead { margin-top: 1.4rem; color: var(--soft); font-size: clamp(1.08rem, 1rem + .4vw, 1.25rem); max-width: 40rem; letter-spacing: -.01em; text-wrap: balance; }
+.hero .actions { justify-content: center; margin-top: 2rem; }
+.note { margin-top: 1rem; font-size: .9rem; color: var(--soft); }
+.window { position: relative; margin-top: clamp(2.5rem, 6vw, 4.5rem); border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; overflow: hidden; background: #f2f4f7; box-shadow: 0 -10px 70px -20px rgb(23 74 109 / .45); max-height: 39.4rem; }
+.window .title { position: relative; background: #e3e8ed; color: #33414d; font-size: .82rem; font-weight: 500; text-align: center; padding: .5rem; border-bottom: 1px solid #cdd5dc; }
+.window .title i { position: absolute; right: .8rem; top: 50%; width: 10px; height: 10px; margin-top: -5px; background: linear-gradient(45deg, transparent 45%, #5a6672 45% 55%, transparent 55%), linear-gradient(-45deg, transparent 45%, #5a6672 45% 55%, transparent 55%); }
+.hero { background: url(img/glow.webp) 50% calc(100% + min(17rem, 22vw))/min(86rem, 118vw) auto no-repeat, repeating-linear-gradient(135deg, var(--hatch) 0 1px, transparent 1px 5px); }
+
+.works { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.2rem 3rem; padding: 1.8rem 1.5rem; background: var(--ground); }
+.works p { color: var(--soft); font-size: .96rem; }
+.works ul { display: flex; flex-wrap: wrap; gap: .5rem 2.4rem; font-weight: 500; letter-spacing: -.02em; font-size: 1.08rem; }
+
+.heading { padding: clamp(2.5rem, 5vw, 4rem) 1.5rem clamp(1.8rem, 3vw, 2.5rem); }
+.heading p { color: var(--soft); font-size: 1.12rem; max-width: 34rem; margin-top: .9rem; letter-spacing: -.01em; }
+.cells { display: grid; border-top: 1px dashed var(--line); }
+.cell { min-width: 0; display: flex; flex-direction: column; padding: 1.5rem; border-bottom: 1px dashed var(--line); transition: background-color .2s; }
+.cell:last-child { border-bottom: 0; }
+.cell:hover { background: var(--card); }
+.cell .demo { flex: 1; display: grid; align-items: center; margin-bottom: 1.6rem; min-width: 0; }
+.cell p { color: var(--soft); max-width: 56ch; margin-top: .3rem; }
+.demo img { border: 1px solid var(--line); border-radius: 8px; width: 100%; }
+.tex { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--deep); color: #dfeaf0; border-radius: 8px; padding: 1.2rem 1.3rem; font-size: .86rem; line-height: 1.75; }
+.tex b { display: block; color: var(--marker); font-weight: 500; margin-top: .3rem; }
+.diff, .places { background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+.diff { padding: 1.2rem 1.3rem; }
+.diff dt { font-size: .84rem; color: var(--soft); }
+.diff dd { margin: .15rem 0 1rem; }
+.diff dd:last-child { margin-bottom: 0; }
+del, ins { text-decoration: none; padding: .1em .25em; border-radius: 3px; }
+del { background: var(--bad); }
+ins { background: var(--good); }
+.places li { display: flex; align-items: center; gap: .7rem; padding: .8rem 1.1rem; }
+.places li + li { border-top: 1px solid var(--line); }
+.places svg { color: var(--link); }
+.places span { overflow-wrap: anywhere; }
+.places small { margin-left: auto; color: var(--soft); font-size: .84rem; text-align: right; }
+
+.own { display: grid; border-top: 1px dashed var(--line); }
+.own div { padding: 1.5rem; }
+.own div + div { border-top: 1px dashed var(--line); }
+.own dt { font-size: 1.2rem; font-weight: 500; letter-spacing: -.02em; }
+.own dd { margin: .3rem 0 0; color: var(--soft); }
+
+.two { display: grid; border-top: 1px dashed var(--line); }
+.two > div { padding: 1.5rem; min-width: 0; }
+.two > div + div { border-top: 1px dashed var(--line); }
+.two p { color: var(--soft); margin: .4rem 0 1rem; max-width: 52ch; }
+.command { display: flex; background: var(--deep); color: #dfeaf0; border-radius: 8px; overflow: hidden; margin-bottom: .75rem; }
+.command pre { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; padding: .85rem 1.1rem; font-size: .86rem; }
+.command button { font: 500 .86rem "Geist", sans-serif; color: inherit; background: rgb(255 255 255 / .1); border: 0; min-width: 5.5rem; cursor: pointer; }
+.command button:hover { background: rgb(255 255 255 / .2); }
+.command button:focus-visible { outline-color: var(--marker); outline-offset: -4px; }
+
+.answers { border-top: 1px dashed var(--line); }
+details + details { border-top: 1px dashed var(--line); }
+summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.05rem 1.5rem; font-weight: 500; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary:hover, details[open] { background: var(--card); }
+summary svg { color: var(--soft); transition: transform .2s; }
+details[open] summary svg { transform: rotate(45deg); }
+details p { padding: 0 1.5rem 1.3rem; color: var(--soft); max-width: 62ch; }
+
+summary small { font-size: .9rem; font-weight: 400; color: var(--soft); margin-left: .5rem; }
+details ul { padding: 0 1.5rem 1.3rem 2.6rem; list-style: disc; color: var(--soft); display: grid; gap: .4rem; max-width: 62ch; }
+
+.cta { display: grid; gap: 1.5rem 3rem; padding: clamp(2.5rem, 5vw, 4.5rem) 1.5rem; align-items: center; }
+.cta p:first-child { color: var(--soft); font-size: 1.12rem; margin-bottom: 1.4rem; }
+
+footer.frame { border-bottom: 0; overflow: hidden; padding: 3.5rem 1.5rem 0; }
+footer.frame::before, footer.frame::after { content: none; }
+.links { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 2.5rem 2rem; font-size: .92rem; }
+.links div { display: grid; gap: .6rem; align-content: start; }
+.links p { font-weight: 500; }
+.links a, .links span { color: var(--soft); text-decoration: none; }
+.links a:hover { color: var(--ink); text-decoration: underline; }
+.giant { font-weight: 700; letter-spacing: -.06em; font-size: min(8.8vw, 8.5rem); line-height: 1; white-space: nowrap; text-align: center; margin: 3.5rem 0 -.32em; color: var(--hatch); user-select: none; }
+
+@media (max-width: 50rem) { header nav { display: none; } }
+@media (max-width: 30rem) { .end .button { display: none; } }
+@media (min-width: 40rem) and (max-width: 63.99rem) { .own { grid-template-columns: 1fr 1fr; } .own div:nth-child(2) { border-top: 0; } .own div:nth-child(even) { border-left: 1px dashed var(--line); } }
+@media (min-width: 64rem) {
+  .cells { grid-template-columns: repeat(3, 1fr); }
+  .cell.wide { grid-column: span 2; }
+  .cell { border-right: 1px dashed var(--line); }
+  .cell:nth-child(even) { border-right: 0; }
+  .cell:nth-last-child(2) { border-bottom: 0; }
+  .own { grid-template-columns: repeat(4, 1fr); }
+  .own div + div { border-top: 0; border-left: 1px dashed var(--line); }
+  .two, .cta, .questions { grid-template-columns: 1fr 1fr; }
+  .two > div + div { border-top: 0; border-left: 1px dashed var(--line); }
+  .questions { display: grid; }
+  .answers { border-top: 0; border-left: 1px dashed var(--line); }
+  .links { grid-template-columns: 1fr 1fr 1.2fr 1.8fr; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the content</a>
+<header><div class="bar">
+<a class="brand" href="./"><img src="img/icon.svg" width="26" height="26" alt="">Academic Research</a>
+<nav aria-label="Main"><a href="#features">Features</a><a href="#install">Install</a><a href="#questions">Questions</a><a href="https://github.com/academic-research-app/academic-research/blob/main/docs/guide.md">Guide</a></nav>
+<div class="end"><a href="./pt-BR/" lang="pt-BR" hreflang="pt-BR">Português</a><a class="button small" href="https://github.com/academic-research-app/academic-research/releases/latest">Download for Linux</a></div>
+</div></header>
+<main id="content">
+<section class="frame hero"><div class="intro"><a class="badge" href="#news">See what’s new in version 1.2.1<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m0 0 6-6m-6 6-6-6"/></svg></a>
+<h1>The right quotation,<br>on the right page</h1><p class="lead">Search the full text of your PDFs, copy the passage as a finished LaTeX quotation, and check every quotation of your manuscript against the original.</p>
+<p class="actions"><a class="button" href="https://github.com/academic-research-app/academic-research/releases/latest">Download for Linux<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 5-5m-5 5-5-5M5 20h14"/></svg></a><a class="button light" href="https://github.com/academic-research-app/academic-research">View source code<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></svg></a></p><p class="note">Free and open source, for Debian 13 and Ubuntu 25.04 or later.</p></div>
+<figure class="window"><div class="title" aria-hidden="true">Academic Research<i></i></div><picture><source media="(max-width: 44rem)" srcset="img/search-narrow-en-772.webp" width="772" height="840"><img src="img/search-en-2070.webp" srcset="img/search-en-1035.webp 1035w, img/search-en-2070.webp 2070w" sizes="(min-width: 76rem) 68rem, 92vw" width="2070" height="1230" alt="Main window: search results on the left and, on the right, the PDF open at the passage found, with the words highlighted" fetchpriority="high"></picture></figure></section>
+<section class="frame works"><p>Fits the tools you already write with.</p><ul><li>LaTeX</li><li>biblatex</li><li>natbib</li><li>Zotero</li><li>Better BibTeX</li></ul></section>
+<div class="frame gap" aria-hidden="true"></div>
+<section class="frame features" id="features"><div class="heading"><h2>From the PDF to your bibliography</h2><p>Find the passage, quote it, check it. Your reading and your writing stay in the same place.</p></div><div class="cells"><article class="cell wide"><div class="demo"><img src="img/selection-en-740.webp" width="740" height="380" alt="A sentence selected in the PDF, with buttons to copy the quotation, copy the text or keep it in the basket" loading="lazy" decoding="async"></div><h3>Copy a quotation that is ready to paste</h3><p>Select the sentence and press Ctrl+Shift+C. Broken lines and hyphens are joined, and LaTeX symbols are escaped.</p></article><article class="cell "><div class="demo"><pre class="tex"><code>``A large study in the United Kingdom found a significant increase in the prevalence of burnout among healthcare personnel'' <b>\autocite[2]{chen2022relationships}</b></code></pre></div><h3>Your citation command, with the key</h3><p>Choose \autocite, \footcite, \citep or write your own. The key comes from your .bib file.</p></article><article class="cell "><div class="demo"><dl class="diff" lang="en"><dt lang="en">In your text</dt><dd>the sample is <del>large enough</del> to perform planned analyses</dd><dt lang="en">In the PDF</dt><dd>The sample <ins>(N = 340)</ins> is <ins>sufficient</ins> to perform planned analyses</dd></dl></div><h3>Differences, word by word</h3><p>When a quotation does not match, you see exactly what changed.</p></article><article class="cell wide"><div class="demo"><img src="img/check-en-736.webp" width="736" height="238" alt="List of quotations of a manuscript, with the status and the page of each one" loading="lazy" decoding="async"></div><h3>Check the whole manuscript</h3><p>It reads your .tex files and tells you which quotations match, which cite another page and which differ from the original.</p></article><article class="cell wide"><div class="demo"><picture><source media="(max-width: 44rem)" srcset="img/reference-narrow-en-950.webp" width="950" height="935"><img src="img/reference-en-1650.webp" srcset="img/reference-en-825.webp 825w, img/reference-en-1650.webp 1650w" sizes="(min-width: 64rem) 48rem, 92vw" width="1650" height="935" alt="Form with the title, authors, year and DOI of an article, where each value was found, and the first page of the PDF beside it" loading="lazy" decoding="async"></picture></div><h3>Complete the reference beside the source</h3><p>Missing authors, year, publisher or DOI are looked up in the PDF itself, with the page each one came from. Nothing goes to your .bib file before you confirm.</p></article><article class="cell "><div class="demo"><ul class="places"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M10 4v16M14.5 5l5 14.5"/></svg><span>Zotero library</span><small>collections included</small></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>~/Papers</span><small>folder</small></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>~/Thesis/sources</span><small>folder</small></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zm0 0v5h5"/></svg><span>article.pdf</span><small>single file</small></li></ul></div><h3>Zotero, folders or both</h3><p>Point to your folders, drag single PDFs or read your Zotero library.</p></article></div></section>
+<div class="frame gap" aria-hidden="true"></div>
+<section class="frame "><div class="heading"><h2>Your research stays with you</h2></div><dl class="own"><div><dt>No account</dt><dd>Install it and start reading.</dd></div><div><dt>No network</dt><dd>Everything runs on your computer.</dd></div><div><dt>No AI</dt><dd>It finds what is written in your PDFs. Nothing is generated.</dd></div><div><dt>Nothing changed</dt><dd>Your PDFs, your Zotero library and your .tex files are only read.</dd></div></dl></section>
+<div class="frame gap" aria-hidden="true"></div>
+<section class="frame install" id="install"><div class="heading"><h2>Install in one minute</h2></div><div class="two">
+<div><h3>Debian 13, Ubuntu 25.04 or later</h3><p>Download the .deb file from the <a href="https://github.com/academic-research-app/academic-research/releases/latest">latest release</a>. In the folder where it was saved, run:</p><div class="command"><pre><code>sudo apt install ./academic-research_*_all.deb</code></pre><button type="button" data-done="Copied" hidden>Copy</button></div><p>It appears in the menu as Academic Research.</p></div>
+<div><h3>Other Linux distributions</h3><p>You need Python 3.11 or later, <a href="https://pipx.pypa.io">pipx</a> and Poppler. The second command adds the application to the menu.</p><div class="command"><pre><code>pipx install git+https://github.com/academic-research-app/academic-research</code></pre><button type="button" data-done="Copied" hidden>Copy</button></div><div class="command"><pre><code>academic-research --install-launcher</code></pre><button type="button" data-done="Copied" hidden>Copy</button></div></div></div></section>
+<div class="frame gap" aria-hidden="true"></div>
+<section class="frame questions" id="questions"><div class="heading"><h2>Questions</h2><p>More details in the <a href="https://github.com/academic-research-app/academic-research/blob/main/docs/guide.md">guide</a>.</p></div><div class="answers"><details name="questions"><summary>Do I need Zotero?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>No. You can choose one or more folders, add single PDFs, or use Zotero and folders together. The same PDF does not come in twice.</p></details><details name="questions"><summary>Does it work with scanned PDFs?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>They open in the reader, but text that is only an image cannot be searched. Run OCR on them first, for example with <a href="https://github.com/ocrmypdf/OCRmyPDF">OCRmyPDF</a>.</p></details><details name="questions"><summary>Which languages does the search cover?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Inflections work in English, Portuguese, Spanish, French, German and Italian, even in a mixed library. The interface is in English and Portuguese.</p></details><details name="questions"><summary>Is a quotation that is not found wrong?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Not necessarily. It may come from another edition, another translation or a PDF with bad text. The application shows what it found, and you decide.</p></details><details name="questions"><summary>Is there a version for Windows or macOS?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>No, only for Linux.</p></details></div></section>
+<div class="frame gap" aria-hidden="true"></div>
+<section class="frame questions" id="news"><div class="heading"><h2>What’s new</h2><p>Every change is in the <a href="https://github.com/academic-research-app/academic-research/blob/main/CHANGELOG.md">full changelog</a>.</p></div><div class="answers"><details open><summary><span>1.2.1 <small>December 23, 2026</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><ul><li>New icon: a quotation mark that becomes the highlighted passage.</li><li>New address for the project. The old links still work.</li></ul></details><details open><summary><span>1.2.0 <small>December 23, 2026</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><ul><li>Choose folders with PDFs, subfolders included, or add single files.</li><li>Title, authors, year and DOI are read from the PDF itself.</li><li>Complete a reference in a form, with the PDF beside it and the page each value came from.</li><li>What you complete by hand is kept when a PDF is moved or renamed.</li></ul></details><details><summary><span>1.1.1 <small>December 23, 2026</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><ul><li>Check the whole manuscript, one chapter or one cited work, and stop at any time.</li><li>Look for a single quotation in the whole library or in the works you choose.</li><li>Switch between manuscripts, also with several .bib files.</li><li>Large .bib files open much faster.</li></ul></details><details><summary><span>1.0.0 <small>December 23, 2026</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><ul><li>First public version: search, reader, quotations for LaTeX and check of the manuscript.</li></ul></details></div></section>
+<div class="frame gap" aria-hidden="true"></div>
+<section class="frame cta"><h2>Start with the PDFs you already have</h2><div><p>Choose a folder or load your Zotero library, and search for the first passage.</p><p class="actions"><a class="button" href="https://github.com/academic-research-app/academic-research/releases/latest">Download for Linux<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 5-5m-5 5-5-5M5 20h14"/></svg></a><a class="button light" href="https://github.com/academic-research-app/academic-research">View source code<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></svg></a></p></div></section>
+</main>
+<footer class="frame"><div class="links">
+<div><p>Application</p><a href="https://github.com/academic-research-app/academic-research/releases/latest">Download for Linux</a><a href="#news">What’s new</a><a href="https://github.com/academic-research-app/academic-research">Source code</a></div>
+<div><p>Help</p><a href="https://github.com/academic-research-app/academic-research/blob/main/docs/guide.md">Guide</a><a href="https://github.com/academic-research-app/academic-research/issues">Report a problem</a></div>
+<div><p>About</p><a href="https://github.com/academic-research-app/academic-research/blob/main/LICENSE">GPL-3.0-or-later license</a><a href="THIRD-PARTY.txt">Credits of this page</a><span>Not affiliated with Zotero.</span></div>
+<div class="articles"><p>Articles in the pictures</p><a href="https://doi.org/10.3389/fpsyt.2022.798406">Chen et al., <cite>Frontiers in Psychiatry</cite>, 2022</a><a href="https://doi.org/10.1371/journal.pone.0280080">Springer et al., <cite>PLOS ONE</cite>, 2023</a><a href="https://doi.org/10.5271/sjweh.3935">Guseva Canu et al., <cite>Scandinavian Journal of Work, Environment &amp; Health</cite>, 2021</a><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div>
+</div><div class="giant" aria-hidden="true">Academic Research</div></footer>
+<script>
+for (const b of document.querySelectorAll('.command button')) {
+  if (!navigator.clipboard) break;
+  const label = b.textContent;
+  b.hidden = false;
+  b.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(b.previousElementSibling.textContent);
+    b.textContent = b.dataset.done;
+    setTimeout(() => b.textContent = label, 2000);
+  });
+}
+</script>
+</body>
+</html>
